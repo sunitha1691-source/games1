@@ -1,0 +1,599 @@
+
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@400;500;600&display=swap');
+  *{box-sizing:border-box;margin:0;padding:0}
+  :root{
+    --neon:#00f5d4;--neon2:#f72585;--neon3:#7209b7;--gold:#ffd60a;
+    --bg:#0a0a1a;--card:#111128;--card2:#1a1a35;--border:#2a2a55;
+    --txt:#e0e0ff;--sub:#8888bb;
+    --glow:0 0 8px rgba(0,245,212,0.4);
+  }
+  body,html{background:var(--bg);color:var(--txt);font-family:'Rajdhani',sans-serif}
+  #app{min-height:600px;padding:12px;background:var(--bg);position:relative;overflow:hidden}
+  #app::before{content:'';position:absolute;top:0;left:0;right:0;bottom:0;background:radial-gradient(ellipse at 20% 10%,rgba(114,9,183,0.12) 0%,transparent 55%),radial-gradient(ellipse at 80% 90%,rgba(0,245,212,0.08) 0%,transparent 55%);pointer-events:none}
+  h1,h2,h3,.level-num{font-family:'Orbitron',monospace}
+  .screen{display:none;animation:fadeIn 0.4s ease}
+  .screen.active{display:block}
+  @keyframes fadeIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+  @keyframes pulse{0%,100%{box-shadow:0 0 6px rgba(0,245,212,0.3)}50%{box-shadow:0 0 18px rgba(0,245,212,0.7)}}
+  @keyframes shake{0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+  @keyframes pop{0%{transform:scale(0.8);opacity:0}70%{transform:scale(1.08)}100%{transform:scale(1);opacity:1}}
+  @keyframes floatUp{0%{opacity:1;transform:translateY(0)}100%{opacity:0;transform:translateY(-50px)}}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  @keyframes glitch{0%,100%{text-shadow:2px 0 var(--neon2),-2px 0 var(--neon)}50%{text-shadow:-3px 0 var(--neon),3px 0 var(--neon2)}}
+  @keyframes countUp{from{transform:scale(1.5);color:var(--gold)}to{transform:scale(1);color:var(--txt)}}
+  .btn{background:transparent;border:1.5px solid var(--neon);color:var(--neon);padding:10px 22px;border-radius:6px;cursor:pointer;font-family:'Rajdhani',sans-serif;font-size:15px;font-weight:600;letter-spacing:1px;transition:all 0.2s;text-transform:uppercase}
+  .btn:hover{background:rgba(0,245,212,0.1);box-shadow:var(--glow);transform:translateY(-1px)}
+  .btn:active{transform:scale(0.97)}
+  .btn-hot{border-color:var(--neon2);color:var(--neon2)}
+  .btn-hot:hover{background:rgba(247,37,133,0.1);box-shadow:0 0 8px rgba(247,37,133,0.4)}
+  .btn-gold{border-color:var(--gold);color:var(--gold)}
+  .btn-gold:hover{background:rgba(255,214,10,0.1)}
+  input[type=text]{background:var(--card2);border:1.5px solid var(--border);color:var(--txt);padding:10px 14px;border-radius:6px;font-family:'Rajdhani',sans-serif;font-size:16px;outline:none;width:100%;transition:border 0.2s}
+  input[type=text]:focus{border-color:var(--neon);box-shadow:var(--glow)}
+  .card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:16px}
+  .tag{display:inline-block;padding:2px 10px;border-radius:20px;font-size:11px;font-weight:600;letter-spacing:1px;text-transform:uppercase}
+  .tag-cpu{background:rgba(114,9,183,0.25);border:1px solid var(--neon3);color:#c77dff}
+  .tag-mem{background:rgba(0,245,212,0.15);border:1px solid var(--neon);color:var(--neon)}
+  .tag-io{background:rgba(247,37,133,0.2);border:1px solid var(--neon2);color:var(--neon2)}
+  .tag-sys{background:rgba(255,214,10,0.15);border:1px solid var(--gold);color:var(--gold)}
+  .progress-bar{height:6px;background:var(--border);border-radius:3px;overflow:hidden;margin-bottom:16px}
+  .progress-fill{height:100%;border-radius:3px;background:linear-gradient(90deg,var(--neon3),var(--neon));transition:width 0.5s ease;box-shadow:0 0 6px rgba(0,245,212,0.4)}
+  .timer-ring{display:inline-flex;align-items:center;gap:6px;background:var(--card2);border:1.5px solid var(--border);border-radius:20px;padding:4px 12px;font-family:'Orbitron',monospace;font-size:13px}
+  .timer-dot{width:8px;height:8px;border-radius:50%;background:var(--neon);animation:pulse 1s infinite}
+  .timer-warn .timer-dot{background:var(--neon2)}
+  .timer-warn{border-color:var(--neon2);color:var(--neon2)}
+  .opt-btn{display:block;width:100%;text-align:left;background:var(--card2);border:1.5px solid var(--border);color:var(--txt);padding:12px 16px;border-radius:8px;cursor:pointer;font-family:'Rajdhani',sans-serif;font-size:15px;margin-bottom:8px;transition:all 0.2s;position:relative;overflow:hidden}
+  .opt-btn::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:transparent;transition:background 0.2s}
+  .opt-btn:hover{border-color:var(--neon);background:rgba(0,245,212,0.05)}
+  .opt-btn:hover::before{background:var(--neon)}
+  .opt-btn.correct{border-color:#52c41a;background:rgba(82,196,26,0.12);color:#95de64;animation:pop 0.4s ease}
+  .opt-btn.correct::before{background:#52c41a}
+  .opt-btn.wrong{border-color:var(--neon2);background:rgba(247,37,133,0.1);color:var(--neon2);animation:shake 0.4s ease}
+  .opt-btn.wrong::before{background:var(--neon2)}
+  .opt-btn.reveal{border-color:#52c41a;background:rgba(82,196,26,0.06);color:#95de64}
+  .opt-btn:disabled{cursor:default}
+  .rank-row{display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:8px;background:var(--card2);border:1px solid var(--border);margin-bottom:8px;transition:all 0.2s}
+  .rank-row.gold-rank{border-color:var(--gold);background:rgba(255,214,10,0.07)}
+  .rank-row.silver-rank{border-color:#c0c0c0;background:rgba(192,192,192,0.07)}
+  .rank-row.bronze-rank{border-color:#cd7f32;background:rgba(205,127,50,0.07)}
+  .medal{font-size:20px;width:30px;text-align:center}
+  .xp-bar-wrap{height:4px;background:var(--border);border-radius:2px;margin-top:6px}
+  .xp-bar{height:100%;border-radius:2px;background:var(--neon);transition:width 0.6s ease}
+  .float-score{position:fixed;pointer-events:none;font-family:'Orbitron',monospace;font-size:18px;font-weight:700;color:var(--gold);animation:floatUp 1s ease forwards;z-index:999}
+  .level-badge{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:50%;border:2px solid var(--neon);font-family:'Orbitron',monospace;font-size:12px;font-weight:700;color:var(--neon)}
+  .completed-badge{border-color:#52c41a;color:#52c41a;background:rgba(82,196,26,0.1)}
+  .hint-box{background:rgba(255,214,10,0.07);border:1px solid rgba(255,214,10,0.3);border-radius:8px;padding:10px 14px;font-size:13px;color:#ffe66d;margin-top:10px}
+  .clue-box{background:rgba(0,245,212,0.06);border:1px solid rgba(0,245,212,0.25);border-radius:10px;padding:14px;font-size:15px;line-height:1.6;margin-bottom:16px;border-left:3px solid var(--neon)}
+  .sr-only{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+  .lives{display:flex;gap:6px}
+  .life{font-size:16px;transition:all 0.3s}
+  .life.lost{opacity:0.2;filter:grayscale(1)}
+  #nameScreen .logo{font-family:'Orbitron',monospace;font-size:28px;font-weight:900;color:var(--neon);text-shadow:0 0 20px rgba(0,245,212,0.5);margin-bottom:4px;animation:glitch 4s infinite}
+  .star-row{display:flex;gap:4px;margin-top:4px}
+  .star{font-size:18px;opacity:0.2;transition:opacity 0.3s,transform 0.3s}
+  .star.lit{opacity:1;transform:scale(1.2)}
+</style>
+
+<h2 class="sr-only">Computer System Overview — Class 11 CS083 Interactive Treasure Hunt Game</h2>
+
+<div id="app">
+  <!-- SCREEN 1: Name Entry -->
+  <div id="nameScreen" class="screen active">
+    <div style="text-align:center;padding:30px 0 20px">
+      <div class="logo">⚡ SYSTEM QUEST</div>
+      <div style="color:var(--sub);font-size:13px;letter-spacing:2px;text-transform:uppercase">Class 11 · CS083 · CBSE</div>
+      <div style="color:var(--sub);font-size:12px;margin-top:4px">Computer System Overview — Treasure Hunt</div>
+    </div>
+    <div class="card" style="max-width:380px;margin:0 auto">
+      <div style="font-size:13px;color:var(--sub);margin-bottom:6px;text-transform:uppercase;letter-spacing:1px">Enter Your Name to Begin</div>
+      <input type="text" id="nameInput" placeholder="Your name here..." maxlength="24" autocomplete="off"/>
+      <div style="margin-top:16px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
+        <button class="btn btn-gold" onclick="startGame()" style="font-size:16px;padding:12px 32px">▶ START MISSION</button>
+      </div>
+      <div style="margin-top:20px;border-top:1px solid var(--border);padding-top:14px">
+        <div style="font-size:12px;color:var(--sub);margin-bottom:8px;text-transform:uppercase;letter-spacing:1px">How it works</div>
+        <div style="font-size:13px;color:var(--sub);line-height:1.7">
+          🗺 10 levels · Each level = 1 treasure clue<br>
+          ✅ Correct answer = unlock next level<br>
+          ⏱ Timer per level · ❤️ 3 lives<br>
+          🏆 Score based on speed + accuracy
+        </div>
+      </div>
+      <div id="leaderBtn" style="margin-top:12px;text-align:center;display:none">
+        <button class="btn" onclick="showLeader()" style="font-size:12px;padding:6px 16px">📊 View Leaderboard</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCREEN 2: Game -->
+  <div id="gameScreen" class="screen">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;flex-wrap:wrap;gap:8px">
+      <div style="display:flex;align-items:center;gap:10px">
+        <div class="level-badge" id="lvlBadge">1</div>
+        <div>
+          <div style="font-family:'Orbitron',monospace;font-size:11px;color:var(--sub)">LEVEL</div>
+          <div id="levelTitle" style="font-size:14px;font-weight:600;color:var(--txt)">Intro</div>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+        <div class="lives" id="livesBar"></div>
+        <div class="timer-ring" id="timerRing"><div class="timer-dot" id="timerDot"></div><span id="timerVal">30</span>s</div>
+        <div style="text-align:right">
+          <div style="font-size:11px;color:var(--sub)">SCORE</div>
+          <div id="scoreDisp" style="font-family:'Orbitron',monospace;font-size:16px;color:var(--gold)">0</div>
+        </div>
+      </div>
+    </div>
+    <div class="progress-bar"><div class="progress-fill" id="progFill" style="width:10%"></div></div>
+    <div id="playerTag" style="font-size:12px;color:var(--sub);margin-bottom:10px"></div>
+    <div class="card" id="qCard">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px">
+        <span id="catTag" class="tag tag-cpu">CPU</span>
+        <span id="qNum" style="font-size:12px;color:var(--sub)">Q 1/10</span>
+        <div class="star-row" id="starRow">
+          <span class="star" id="s1">★</span><span class="star" id="s2">★</span><span class="star" id="s3">★</span>
+        </div>
+      </div>
+      <div class="clue-box" id="clueBox">🗺 Loading clue...</div>
+      <div id="optList"></div>
+      <div class="hint-box" id="hintBox" style="display:none"></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px;flex-wrap:wrap;gap:8px">
+        <button class="btn" id="hintBtn" onclick="showHint()" style="font-size:12px;padding:6px 14px">💡 Hint (-5pts)</button>
+        <div id="feedbackMsg" style="font-size:14px;font-weight:600"></div>
+      </div>
+    </div>
+    <div id="nextBtn" style="text-align:center;margin-top:14px;display:none">
+      <button class="btn btn-gold" id="nextBtnEl" onclick="nextLevel()" style="font-size:15px;padding:11px 28px">Next Level ➜</button>
+    </div>
+    <div id="factBox" style="display:none;margin-top:10px" class="card">
+      <div style="font-size:11px;color:var(--neon);text-transform:uppercase;letter-spacing:1px;margin-bottom:4px">⚡ Did You Know?</div>
+      <div id="factTxt" style="font-size:13px;color:var(--sub);line-height:1.6"></div>
+    </div>
+  </div>
+
+  <!-- SCREEN 3: Level Complete -->
+  <div id="levelDoneScreen" class="screen">
+    <div style="text-align:center;padding:20px 0">
+      <div id="lvlDoneEmoji" style="font-size:48px;margin-bottom:8px">🎉</div>
+      <div style="font-family:'Orbitron',monospace;font-size:20px;color:var(--neon);margin-bottom:4px" id="lvlDoneTitle">LEVEL UNLOCKED!</div>
+      <div id="lvlDoneSub" style="font-size:14px;color:var(--sub)"></div>
+      <div style="margin:16px auto;max-width:320px;background:var(--card);border-radius:12px;padding:16px;border:1px solid var(--border)">
+        <div style="display:flex;justify-content:space-around">
+          <div style="text-align:center"><div style="font-size:22px;color:var(--gold);font-family:'Orbitron',monospace" id="doneScoreVal">+0</div><div style="font-size:11px;color:var(--sub)">XP GAINED</div></div>
+          <div style="text-align:center"><div style="font-size:22px;color:var(--neon);font-family:'Orbitron',monospace" id="doneTimeVal">0s</div><div style="font-size:11px;color:var(--sub)">TIME LEFT</div></div>
+          <div style="text-align:center"><div id="doneStars" style="font-size:20px"></div><div style="font-size:11px;color:var(--sub)">RATING</div></div>
+        </div>
+      </div>
+      <button class="btn btn-gold" onclick="resumeGame()" style="font-size:16px;padding:12px 32px">Continue ➜</button>
+    </div>
+  </div>
+
+  <!-- SCREEN 4: Game Over (out of lives) -->
+  <div id="gameOverScreen" class="screen">
+    <div style="text-align:center;padding:30px 0">
+      <div style="font-size:52px;margin-bottom:8px">💀</div>
+      <div style="font-family:'Orbitron',monospace;font-size:22px;color:var(--neon2);margin-bottom:6px">SYSTEM CRASH</div>
+      <div style="color:var(--sub);font-size:14px;margin-bottom:20px">All lives lost. Final score saved!</div>
+      <div style="font-family:'Orbitron',monospace;font-size:36px;color:var(--gold);margin-bottom:20px" id="goScore">0</div>
+      <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap">
+        <button class="btn" onclick="restartGame()">↺ Try Again</button>
+        <button class="btn btn-gold" onclick="showLeader()">🏆 Leaderboard</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCREEN 5: Victory -->
+  <div id="victoryScreen" class="screen">
+    <div style="text-align:center;padding:16px 0">
+      <div id="fireworks" style="font-size:40px;margin-bottom:8px;animation:pulse 0.8s infinite">🏆</div>
+      <div style="font-family:'Orbitron',monospace;font-size:22px;color:var(--gold);margin-bottom:4px;animation:glitch 3s infinite">MISSION COMPLETE!</div>
+      <div id="vicName" style="font-size:18px;color:var(--neon);margin-bottom:16px"></div>
+      <div style="max-width:360px;margin:0 auto;background:var(--card);border-radius:14px;padding:18px;border:1px solid var(--border)">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px">
+          <div style="text-align:center;background:var(--card2);border-radius:8px;padding:12px"><div style="font-size:26px;color:var(--gold);font-family:'Orbitron',monospace" id="vicTotal">0</div><div style="font-size:11px;color:var(--sub)">TOTAL SCORE</div></div>
+          <div style="text-align:center;background:var(--card2);border-radius:8px;padding:12px"><div style="font-size:26px;color:var(--neon);font-family:'Orbitron',monospace" id="vicAcc">0%</div><div style="font-size:11px;color:var(--sub)">ACCURACY</div></div>
+        </div>
+        <div id="vicGrade" style="text-align:center;font-size:16px;font-weight:600;padding:8px;border-radius:8px;background:rgba(0,245,212,0.08);border:1px solid rgba(0,245,212,0.2)"></div>
+      </div>
+      <div style="display:flex;gap:12px;justify-content:center;margin-top:16px;flex-wrap:wrap">
+        <button class="btn" onclick="restartGame()">↺ Play Again</button>
+        <button class="btn btn-gold" onclick="showLeader()">📊 Leaderboard</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCREEN 6: Leaderboard -->
+  <div id="leaderScreen" class="screen">
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px">
+      <button class="btn" onclick="backToName()" style="font-size:12px;padding:6px 14px">← Back</button>
+      <div style="font-family:'Orbitron',monospace;font-size:16px;color:var(--gold)">🏆 LEADERBOARD</div>
+    </div>
+    <div id="leaderList"></div>
+    <div style="text-align:center;margin-top:12px">
+      <button class="btn btn-hot" onclick="clearLeader()" style="font-size:12px;padding:6px 14px">🗑 Clear All</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const LEVELS = [
+  {
+    title:"The Boot Room",cat:"sys",time:30,
+    clue:"🗺 <b>Clue #1 — The First Chamber</b><br>I am the most important software that starts when you power on your computer. I manage all hardware and software. Operating systems fear me because I load them. What am I?",
+    opts:["BIOS / Firmware","Microsoft Word","Antivirus Software","The Desktop"],
+    ans:0,
+    hint:"Think about what happens in the very first second after you press the power button.",
+    fact:"BIOS stands for Basic Input/Output System. Modern computers use UEFI (Unified Extensible Firmware Interface) which is faster and supports larger storage."
+  },
+  {
+    title:"CPU Vault",cat:"cpu",time:35,
+    clue:"🗺 <b>Clue #2 — The Brain Chamber</b><br>I am called the 'brain' of the computer. I perform all arithmetic and logical operations. I contain ALU and CU inside me. Without me, nothing gets processed. Who am I?",
+    opts:["RAM","Hard Disk Drive","Central Processing Unit (CPU)","Monitor"],
+    ans:2,
+    hint:"Its full form literally contains the word 'Processing' and 'Central'.",
+    fact:"Modern CPUs can execute billions of instructions per second. The speed is measured in GHz (Gigahertz). Intel and AMD are the two biggest CPU manufacturers."
+  },
+  {
+    title:"ALU Arsenal",cat:"cpu",time:30,
+    clue:"🗺 <b>Clue #3 — The Calculator Cave</b><br>Inside the CPU, I handle all math like addition, subtraction, AND logic operations like AND, OR, NOT. I am a sub-unit of the CPU. Crack my name!",
+    opts:["Control Unit (CU)","Cache Memory","Arithmetic Logic Unit (ALU)","Register"],
+    ans:2,
+    hint:"My name has three parts — Arithmetic, Logic, and Unit.",
+    fact:"The ALU is the computational core of the CPU. It works with binary numbers (0s and 1s). Even complex operations like multiplication are broken into simpler additions by the ALU."
+  },
+  {
+    title:"Memory Maze",cat:"mem",time:35,
+    clue:"🗺 <b>Clue #4 — The Vanishing Vault</b><br>I am fast, temporary memory. When your computer turns off, I forget everything. I hold data that the CPU is currently using. I am volatile. Reveal my identity!",
+    opts:["ROM","Hard Disk","Flash Drive","RAM (Random Access Memory)"],
+    ans:3,
+    hint:"Think 'Random Access' and 'volatile' — I disappear with power.",
+    fact:"RAM speed is measured in MHz or GHz. More RAM allows more programs to run simultaneously. DDR4 and DDR5 are current RAM standards used in computers."
+  },
+  {
+    title:"ROM Ruins",cat:"mem",time:30,
+    clue:"🗺 <b>Clue #5 — The Ancient Archive</b><br>I am non-volatile memory. I keep my data even without power. I am Read-Only — you cannot easily change what is stored in me. I often store the BIOS. Who am I?",
+    opts:["RAM","ROM (Read Only Memory)","Cache","Virtual Memory"],
+    ans:1,
+    hint:"My full form is Read Only Memory — and I never forget.",
+    fact:"ROM stores permanent instructions like the boot program. EPROM (Erasable Programmable ROM) and EEPROM are types that can be reprogrammed with special equipment."
+  },
+  {
+    title:"Input Island",cat:"io",time:35,
+    clue:"🗺 <b>Clue #6 — The Sender's Stronghold</b><br>I send data INTO the computer from the outside world. Keyboard, mouse, microphone, and scanner all belong to my family. We give the computer information. What category are we?",
+    opts:["Output Devices","Storage Devices","Input Devices","Processing Units"],
+    ans:2,
+    hint:"Data flows FROM you TO the computer through these devices.",
+    fact:"Input devices convert real-world signals into digital data the CPU can process. A webcam captures images, converts them to binary data, and sends them to the CPU at millions of bits per second."
+  },
+  {
+    title:"Output Outpost",cat:"io",time:35,
+    clue:"🗺 <b>Clue #7 — The Broadcaster's Bunker</b><br>I take processed data FROM the computer and present it to you. Monitor, printer, speaker, and projector are my members. We show the results of processing. Name my category!",
+    opts:["Input Devices","Output Devices","Secondary Storage","System Bus"],
+    ans:1,
+    hint:"Data flows FROM the computer TO you through these devices.",
+    fact:"Output can be soft copy (monitor, speaker) or hard copy (printer). A display monitor can output over 8 million pixels simultaneously at 60 times per second!"
+  },
+  {
+    title:"Storage Sanctum",cat:"mem",time:35,
+    clue:"🗺 <b>Clue #8 — The Permanent Palace</b><br>I am non-volatile, secondary storage. I store data permanently — your files, OS, and programs live in me. Hard Disk, SSD, CD, and Pen Drive are examples of my kind. Identify me!",
+    opts:["Primary Memory","Cache Memory","Secondary Storage / Auxiliary Memory","Register"],
+    ans:2,
+    hint:"Think 'permanent' and 'secondary' — I hold data even after shutdown.",
+    fact:"SSDs (Solid State Drives) use flash memory and have no moving parts, making them much faster than HDDs. A typical SSD can read data at over 500 MB per second!"
+  },
+  {
+    title:"Control Command",cat:"cpu",time:35,
+    clue:"🗺 <b>Clue #9 — The Commander's Castle</b><br>I am the unit inside the CPU that does NOT compute but instead directs and coordinates all computer operations. I fetch instructions, decode them, and tell other units what to do. Who am I?",
+    opts:["ALU","RAM","Control Unit (CU)","Hard Disk"],
+    ans:2,
+    hint:"Think of me as the manager of the CPU — I control but don't calculate.",
+    fact:"The Control Unit uses a clock signal (measured in GHz) to synchronise all CPU operations. It generates control signals that direct the flow of data between CPU, memory, and I/O devices."
+  },
+  {
+    title:"Final Fortress",cat:"sys",time:40,
+    clue:"🗺 <b>Clue #10 — THE FINAL VAULT 🔐</b><br>I describe the complete path data travels through a computer. Input → Processing → Output. This represents the fundamental working model of all computer systems. Name this model!",
+    opts:["Binary Number System","IPO Cycle (Input-Process-Output)","Von Neumann Architecture","Fetch-Decode-Execute Cycle"],
+    ans:1,
+    hint:"Think of the three stages: data comes in, gets processed, then results go out.",
+    fact:"The IPO model was formalized in the 1940s. Every computing task — from a calculator to AI — follows this model. Even this game uses IPO: your answer (input) → checked (process) → score shown (output)!"
+  }
+];
+
+const CAT_TAGS = {sys:'tag-sys',cpu:'tag-cpu',mem:'tag-mem',io:'tag-io'};
+const CAT_LABELS = {sys:'SYSTEM',cpu:'CPU',mem:'MEMORY',io:'I/O'};
+
+let state = {
+  player:'',score:0,level:0,lives:3,
+  answered:false,hintUsed:false,
+  timerVal:0,timerInterval:null,
+  totalCorrect:0,totalAnswered:0,
+  levelStartTime:0
+};
+
+function getLeader(){try{return JSON.parse(localStorage.getItem('sq_leader')||'[]')}catch{return[]}}
+function saveLeader(d){try{localStorage.setItem('sq_leader',JSON.stringify(d))}catch{}}
+
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+function startGame(){
+  const n = document.getElementById('nameInput').value.trim();
+  if(!n){document.getElementById('nameInput').style.borderColor='var(--neon2)';return}
+  state.player=n;state.score=0;state.level=0;state.lives=3;
+  state.totalCorrect=0;state.totalAnswered=0;
+  showScreen('gameScreen');
+  loadLevel();
+}
+
+function loadLevel(){
+  const L = LEVELS[state.level];
+  state.answered=false;state.hintUsed=false;
+  state.levelStartTime=Date.now();
+  document.getElementById('lvlBadge').textContent=state.level+1;
+  document.getElementById('levelTitle').textContent=L.title;
+  document.getElementById('qNum').textContent=`Q ${state.level+1}/10`;
+  document.getElementById('playerTag').textContent=`Agent: ${state.player}`;
+  document.getElementById('progFill').style.width=((state.level/10)*100)+'%';
+  const ct=document.getElementById('catTag');
+  ct.className='tag '+CAT_TAGS[L.cat];
+  ct.textContent=CAT_LABELS[L.cat];
+  document.getElementById('clueBox').innerHTML=L.clue;
+  document.getElementById('hintBox').style.display='none';
+  document.getElementById('hintBtn').disabled=false;
+  document.getElementById('hintBtn').textContent='💡 Hint (-5pts)';
+  document.getElementById('feedbackMsg').textContent='';
+  document.getElementById('nextBtn').style.display='none';
+  document.getElementById('factBox').style.display='none';
+  const stars=['s1','s2','s3'];
+  stars.forEach(s=>document.getElementById(s).classList.remove('lit'));
+  renderLives();
+  renderOpts();
+  startTimer(L.time);
+  updateScoreDisp();
+}
+
+function renderLives(){
+  const lb=document.getElementById('livesBar');
+  lb.innerHTML='';
+  for(let i=0;i<3;i++){
+    const s=document.createElement('span');
+    s.className='life'+(i>=state.lives?' lost':'');
+    s.textContent='❤️';
+    lb.appendChild(s);
+  }
+}
+
+function renderOpts(){
+  const L=LEVELS[state.level];
+  const ol=document.getElementById('optList');
+  ol.innerHTML='';
+  const letters=['A','B','C','D'];
+  L.opts.forEach((o,i)=>{
+    const b=document.createElement('button');
+    b.className='opt-btn';
+    b.innerHTML=`<span style="color:var(--neon);font-weight:700;margin-right:8px">${letters[i]}.</span>${o}`;
+    b.onclick=()=>chooseOpt(i,b);
+    ol.appendChild(b);
+  });
+}
+
+function startTimer(sec){
+  clearInterval(state.timerInterval);
+  state.timerVal=sec;
+  updateTimer();
+  state.timerInterval=setInterval(()=>{
+    state.timerVal--;
+    updateTimer();
+    if(state.timerVal<=0){
+      clearInterval(state.timerInterval);
+      if(!state.answered) timeOut();
+    }
+  },1000);
+}
+
+function updateTimer(){
+  const el=document.getElementById('timerVal');
+  const ring=document.getElementById('timerRing');
+  el.textContent=state.timerVal;
+  if(state.timerVal<=10){ring.classList.add('timer-warn')}
+  else{ring.classList.remove('timer-warn')}
+}
+
+function timeOut(){
+  if(state.answered)return;
+  state.answered=true;
+  state.totalAnswered++;
+  state.lives--;
+  renderLives();
+  revealCorrect();
+  document.getElementById('feedbackMsg').innerHTML='<span style="color:var(--neon2)">⏰ Time\'s up!</span>';
+  showFact();
+  setTimeout(()=>{
+    if(state.lives<=0){showGameOver();return}
+    showNextBtn(false);
+  },300);
+}
+
+function chooseOpt(idx,btn){
+  if(state.answered)return;
+  clearInterval(state.timerInterval);
+  state.answered=true;
+  state.totalAnswered++;
+  const L=LEVELS[state.level];
+  const correct=idx===L.ans;
+  const timeLeft=state.timerVal;
+  const allBtns=document.getElementById('optList').querySelectorAll('.opt-btn');
+  allBtns.forEach(b=>b.disabled=true);
+  if(correct){
+    btn.classList.add('correct');
+    const pts=10+Math.floor(timeLeft*2)+(state.hintUsed?0:5);
+    state.score+=pts;
+    state.totalCorrect++;
+    updateScoreDisp();
+    setStars(timeLeft,L.time);
+    floatScore('+'+pts+'⚡');
+    document.getElementById('feedbackMsg').innerHTML=`<span style="color:#52c41a">✅ Correct! +${pts} XP</span>`;
+    showFact();
+    setTimeout(()=>showLevelDone(pts,timeLeft),700);
+  } else {
+    btn.classList.add('wrong');
+    state.lives--;
+    renderLives();
+    revealCorrect();
+    document.getElementById('feedbackMsg').innerHTML='<span style="color:var(--neon2)">❌ Wrong! The answer is highlighted.</span>';
+    showFact();
+    updateScoreDisp();
+    setTimeout(()=>{
+      if(state.lives<=0){showGameOver();return}
+      showNextBtn(false);
+    },400);
+  }
+}
+
+function revealCorrect(){
+  const L=LEVELS[state.level];
+  const btns=document.getElementById('optList').querySelectorAll('.opt-btn');
+  btns[L.ans].classList.add('reveal');
+}
+
+function setStars(timeLeft,total){
+  const ratio=timeLeft/total;
+  const s=ratio>0.6?3:ratio>0.3?2:1;
+  for(let i=1;i<=s;i++){
+    setTimeout(()=>document.getElementById('s'+i).classList.add('lit'),i*150);
+  }
+}
+
+function showHint(){
+  if(state.hintUsed||state.answered)return;
+  state.hintUsed=true;
+  const L=LEVELS[state.level];
+  document.getElementById('hintBox').textContent='💡 '+L.hint;
+  document.getElementById('hintBox').style.display='block';
+  document.getElementById('hintBtn').textContent='💡 Hint used';
+  document.getElementById('hintBtn').disabled=true;
+}
+
+function showFact(){
+  const L=LEVELS[state.level];
+  const fb=document.getElementById('factBox');
+  document.getElementById('factTxt').textContent=L.fact;
+  fb.style.display='block';
+}
+
+function showNextBtn(anim){
+  document.getElementById('nextBtn').style.display='block';
+}
+
+function updateScoreDisp(){
+  document.getElementById('scoreDisp').textContent=state.score;
+}
+
+function showLevelDone(pts,timeLeft){
+  const L=LEVELS[state.level];
+  const stars=document.querySelectorAll('.star.lit').length||1;
+  document.getElementById('doneScoreVal').textContent='+'+pts;
+  document.getElementById('doneTimeVal').textContent=timeLeft+'s';
+  document.getElementById('doneStars').textContent='★'.repeat(stars)+'☆'.repeat(3-stars);
+  const emojis=['🎉','⚡','🔥','💎','🚀','🧠','💡','🏅','⭐','🏆'];
+  document.getElementById('lvlDoneEmoji').textContent=emojis[state.level]||'🎉';
+  document.getElementById('lvlDoneTitle').textContent=state.level<9?'LEVEL UNLOCKED!':'FINAL LEVEL DONE!';
+  document.getElementById('lvlDoneSub').textContent=L.title+' — cleared!';
+  showScreen('levelDoneScreen');
+}
+
+function resumeGame(){
+  state.level++;
+  if(state.level>=LEVELS.length){showVictory();return}
+  showScreen('gameScreen');
+  loadLevel();
+}
+
+function nextLevel(){
+  state.level++;
+  if(state.level>=LEVELS.length){showVictory();return}
+  showScreen('gameScreen');
+  loadLevel();
+}
+
+function showGameOver(){
+  clearInterval(state.timerInterval);
+  saveScore();
+  document.getElementById('goScore').textContent=state.score;
+  showScreen('gameOverScreen');
+}
+
+function showVictory(){
+  clearInterval(state.timerInterval);
+  saveScore();
+  document.getElementById('vicName').textContent='Agent '+state.player+' — Mission Complete!';
+  document.getElementById('vicTotal').textContent=state.score;
+  const acc=state.totalAnswered>0?Math.round((state.totalCorrect/state.totalAnswered)*100):0;
+  document.getElementById('vicAcc').textContent=acc+'%';
+  const grade=acc>=90?'🥇 S Rank — Outstanding Agent!':acc>=70?'🥈 A Rank — Excellent Work!':acc>=50?'🥉 B Rank — Good Effort!':'📖 C Rank — Keep Studying!';
+  document.getElementById('vicGrade').textContent=grade;
+  showScreen('victoryScreen');
+}
+
+function saveScore(){
+  const board=getLeader();
+  board.push({name:state.player,score:state.score,levels:state.level,date:new Date().toLocaleDateString('en-IN')});
+  board.sort((a,b)=>b.score-a.score);
+  saveLeader(board.slice(0,20));
+}
+
+function showLeader(){
+  const board=getLeader();
+  const ll=document.getElementById('leaderList');
+  if(board.length===0){ll.innerHTML='<div style="text-align:center;color:var(--sub);padding:30px">No scores yet. Be the first!</div>';showScreen('leaderScreen');return}
+  const medals=['🥇','🥈','🥉'];
+  const rankClass=['gold-rank','silver-rank','bronze-rank'];
+  ll.innerHTML='<div style="display:grid;grid-template-columns:auto 1fr auto auto;gap:0;font-size:11px;color:var(--sub);text-transform:uppercase;letter-spacing:1px;padding:0 14px 6px">'+
+    '<span>#</span><span>Name</span><span>Score</span><span style="text-align:right">Lvls</span></div>'+
+  board.slice(0,10).map((r,i)=>`
+    <div class="rank-row ${rankClass[i]||''}">
+      <span class="medal">${medals[i]||'  '+(i+1)}</span>
+      <div><div style="font-weight:600;font-size:15px">${r.name}</div><div style="font-size:11px;color:var(--sub)">${r.date}</div></div>
+      <div style="font-family:'Orbitron',monospace;color:var(--gold);font-size:15px;margin-left:auto;padding-right:12px">${r.score}</div>
+      <div style="font-size:12px;color:var(--sub)">Lvl ${r.levels}/10</div>
+    </div>`).join('');
+  showScreen('leaderScreen');
+}
+
+function clearLeader(){
+  if(confirm('Clear all scores?')){saveLeader([]);showLeader();}
+}
+
+function backToName(){
+  showScreen('nameScreen');
+  document.getElementById('leaderBtn').style.display='block';
+}
+
+function restartGame(){
+  state={player:state.player,score:0,level:0,lives:3,answered:false,hintUsed:false,timerVal:0,timerInterval:null,totalCorrect:0,totalAnswered:0,levelStartTime:0};
+  showScreen('nameScreen');
+  document.getElementById('nameInput').value=state.player;
+  document.getElementById('leaderBtn').style.display='block';
+}
+
+function floatScore(text){
+  const d=document.createElement('div');
+  d.className='float-score';
+  d.textContent=text;
+  d.style.top=(150+Math.random()*50)+'px';
+  d.style.left=(200+Math.random()*200)+'px';
+  document.body.appendChild(d);
+  setTimeout(()=>d.remove(),1000);
+}
+
+document.getElementById('nameInput').addEventListener('keydown',e=>{
+  if(e.key==='Enter')startGame();
+  document.getElementById('nameInput').style.borderColor='';
+});
+
+const board=getLeader();
+if(board.length>0)document.getElementById('leaderBtn').style.display='block';
+</script>
